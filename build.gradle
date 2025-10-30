@@ -1,0 +1,75 @@
+plugins {
+    // Apply the Spring Boot plugin for packaging and running the application.
+    id 'org.springframework.boot' version '3.2.0'
+    // Apply the Spring dependency management plugin so that Spring Cloud
+    // components can align their versions via the imported BOM.
+    id 'io.spring.dependency-management' version '1.1.4'
+    // Apply the Java plugin to compile Java sources.
+    id 'java'
+}
+
+group = 'com.mercedesbenz.emh'
+version = '1.0.0-SNAPSHOT'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+repositories {
+    // Use Maven Central to resolve dependencies.
+    mavenCentral()
+}
+
+// Define a property to hold the Spring Cloud release train version.  This
+// release, published in 2024, is compatible with Spring Boot 3.2 and
+// provides version alignment for Spring Cloud Stream components.
+ext {
+    springCloudVersion = '2024.0.0'
+}
+
+dependencies {
+    // Core Spring Boot support.  Provides auto‑configuration and logging.
+    implementation 'org.springframework.boot:spring-boot-starter'
+
+    // Spring Cloud Stream framework for defining message-driven functions.
+    implementation 'org.springframework.cloud:spring-cloud-stream'
+
+    // Kafka Streams binder.  Version 4.3.0 was released in May 2025 and
+    // depends on Kafka Streams 4.x【465877538509794†L116-L129】.【465877538509794†L156-L177】
+    implementation 'org.springframework.cloud:spring-cloud-stream-binder-kafka-streams:4.3.0'
+
+    // Actuator endpoints for monitoring the application.  Optional but
+    // useful when deploying to production environments.
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // MongoDB support for persisting PII detection records.
+    implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
+
+    // JPA and Hibernate support for persisting audit logs in PostgreSQL.
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    // PostgreSQL driver required at runtime for JPA.
+    runtimeOnly 'org.postgresql:postgresql'
+
+    // Testing support.  Excluded from runtime.
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+
+    compileOnly "org.projectlombok:lombok"
+    annotationProcessor "org.projectlombok:lombok"
+}
+
+dependencyManagement {
+    imports {
+        // Import the Spring Cloud BOM to provide coherent versions for
+        // Spring Cloud projects.  Without this BOM the versions of
+        // spring‑cloud‑stream and its binder dependencies would need to be
+        // specified individually.
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+    }
+}
+
+// Use JUnit 5 for tests.
+tasks.named('test') {
+    useJUnitPlatform()
+}

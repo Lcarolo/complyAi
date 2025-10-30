@@ -1,0 +1,87 @@
+spring:
+  application:
+    name: complyAI
+  kafka:
+    # Configure the Kafka bootstrap servers.  At runtime this value can be
+    # overridden by setting the KAFKA_BOOTSTRAP_SERVERS environment
+    # variable.  Without an override, the application assumes a local
+    # Kafka instance on the standard port.
+    bootstrap-servers: "localhost:9092"
+
+  cloud:
+    function:
+      # Declare the function to bind.  Spring Cloud Stream will look for a bean
+      # named `process` and wire its input and output based on the `bindings`
+      # configuration below.
+      definition: process
+    stream:
+      bindings:
+        # The first input binding for the `process` function.  Messages
+        # consumed from the `emh.order.order-summary.int` topic will be
+        # deserialized as Strings (see the binder configuration below).
+        process-in-0:
+          destination: emh.order.order-summary.int
+          # Use a consumer group so multiple instances can share work.
+          group: complyAI-group
+        # The output binding for the `process` function.  Each record from
+        # the input is republished, unchanged, to this topic.
+        process-out-0:
+          destination: emh.complyAi.sanitized-payload.int
+      kafka:
+        streams:
+          binder:
+            # Basic serdes configuration to handle String keys and values.
+            configuration:
+              default.key.serde: org.apache.kafka.common.serialization.Serdes$StringSerde
+              default.value.serde: org.apache.kafka.common.serialization.Serdes$StringSerde
+            # Set the application ID used by Kafka Streams.  When multiple
+            # instances of this service run they will share the same state.
+            application-id: complyAI
+
+  # MongoDB and PostgreSQL configuration.  These settings can be
+  # overridden with environment variables at deployment time.  By
+  # providing sensible defaults the service can be run locally without
+  # additional configuration.
+  data:
+    mongodb:
+      # Connection URI for the MongoDB database.  The default points to a
+      # local instance and the `complyAI` database.
+      uri: mongodb://rulesuser:rulesp4sSw0rd@localhost:27017/rulesdb?authSource=admin&readPreference=secondary
+      auto-index-creation: true
+
+  jpa:
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc.time_zone: UTC
+        jdbc.batch_size: 15
+        order_inserts: true
+        order_updates: true
+        query.fail_on_pagination_over_collection_fetch: true
+        query.in_clause_parameter_padding: true
+        connection.provider_disables_autocommit: true
+        query.plan_cache_max_size: 4096
+        id.new_generator_mappings: true
+        jdbc.lob.non_contextual_creation: true
+        generate_statistics: true
+    hibernate:
+      ddl-auto: update
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/auditDB}
+    username: audituser
+    password: auditpassword
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      auto-commit: false
+      connection-timeout: 30000
+      maximum-pool-size: 10
+      max-lifetime: 1800000
+      pool-name: audit-logs
+
+
+application:
+  kafka:
+    emh-order-topic: emh.order.order-summary.int

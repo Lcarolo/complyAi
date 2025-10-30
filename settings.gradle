@@ -1,0 +1,5 @@
+/*
+ * Settings file for the ComplyAI project.  The rootProject.name
+ * controls the base name of the generated artifacts and directories.
+ */
+rootProject.name = 'complyAI'
